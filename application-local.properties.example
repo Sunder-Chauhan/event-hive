@@ -1,4 +1,23 @@
-# Copy this file to application-local.properties and enter your local MySQL credentials
+# Copy this file to application-local.properties and enter your local credentials
 spring.datasource.url=jdbc:mysql://localhost:3306/eventhive_db
 spring.datasource.username=root
 spring.datasource.password=your_mysql_password
+
+# Optional local admin account for testing (created automatically if missing)
+app.admin.email=admin@eventhive.local
+app.admin.password=choose_a_local_admin_password
+
+# Optional test SMTP settings (e.g., Mailtrap). Leave unset to use Simulated Local OTP Mode.
+# spring.mail.host=sandbox.smtp.mailtrap.io
+# spring.mail.port=2525
+# spring.mail.username=your_mailtrap_username
+# spring.mail.password=your_mailtrap_password
+# spring.mail.properties.mail.smtp.auth=true
+# spring.mail.properties.mail.smtp.starttls.enable=true
+
+# Optional Razorpay Test Mode keys (must start with rzp_test_). Leave unset to use Simulated Local Test Payment Mode.
+# razorpay.key-id=rzp_test_your_key_id
+# razorpay.key-secret=your_razorpay_test_secret
+
+# Optional Google AI Studio API key for FAQ fallback only. Leave unset for FAQ-database-only mode.
+# gemini.api.key=your_google_ai_studio_api_key

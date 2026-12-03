@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - EventHive</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+
+<body>
+
+    <!-- Top navigation -->
+    <header class="header">
+        <nav class="navbar container" aria-label="Main navigation">
+            <a href="index.html" class="logo">Event<span>Hive</span></a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-buttons" id="navButtons">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="signup.html" class="btn btn-primary">Sign Up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth-section container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <span class="section-tag">Account Verification</span>
+                <h1>Verify Your Email OTP</h1>
+                <p>Enter the 6-digit verification code to activate your EventHive account.</p>
+            </div>
+
+            <div id="demoOtpNotice" class="alert alert-info hidden" role="status"></div>
+            <div id="authMessage" class="alert hidden" role="alert"></div>
+
+            <form id="otpForm" class="auth-form">
+                <div class="form-group">
+                    <label for="otpEmail">Registered Email</label>
+                    <input type="email" id="otpEmail" name="email" placeholder="student@college.edu" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="otpCode">6-Digit OTP Code</label>
+                    <input type="text" id="otpCode" name="otp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="verifyOtpBtn">Verify Account</button>
+                <button type="button" class="btn btn-secondary btn-full" id="resendOtpBtn">Resend OTP</button>
+            </form>
+
+            <p class="auth-footer">
+                Already verified? <a href="login.html">Log in here</a>
+            </p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+        <div class="container">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">Event<span>Hive</span></a>
+                    <p>College Event Management Portal built with Spring Boot and MySQL.</p>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Explore</h4>
+                    <a href="index.html">Home</a>
+                    <a href="events.html">Events</a>
+                    <a href="index.html#about">About</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <a href="mailto:eventhive@example.com">eventhive@example.com</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 EventHive. College Event Management System.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+
+</html>

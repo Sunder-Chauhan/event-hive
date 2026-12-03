@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - EventHive</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+
+<body data-required-role="ADMIN">
+
+    <!-- Top navigation -->
+    <header class="header">
+        <nav class="navbar container" aria-label="Main navigation">
+            <a href="index.html" class="logo">Event<span>Hive</span></a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="admin-dashboard.html" class="active">Dashboard</a></li>
+            </ul>
+
+            <div class="nav-buttons" id="navButtons">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="dashboard-header">
+            <div class="container dashboard-header-row">
+                <div>
+                    <span class="role-pill">Administrator</span>
+                    <h1 id="welcomeHeading">Welcome</h1>
+                    <p id="userEmailText">Checking your session...</p>
+                </div>
+                <a href="events.html" class="btn btn-secondary">View Public Events</a>
+            </div>
+        </section>
+
+        <section class="section container">
+            <div id="adminError" class="alert alert-error hidden" role="alert"></div>
+
+            <div class="stats-grid stats-grid-5">
+                <div class="stat-card">
+                    <span class="stat-label">Registered Students</span>
+                    <span class="stat-value" id="studentCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Club Organizers</span>
+                    <span class="stat-value" id="organizerCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Total Events</span>
+                    <span class="stat-value" id="totalEventsCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Pending Approvals</span>
+                    <span class="stat-value" id="pendingApprovalCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Confirmed Registrations</span>
+                    <span class="stat-value" id="confirmedRegistrationsCount">-</span>
+                </div>
+            </div>
+
+            <!-- Live MySQL Analytics -->
+            <div class="dashboard-panel" id="adminAnalyticsPanel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Campus Analytics Overview</h2>
+                        <p class="notif-subtitle" id="analyticsSummaryNote">Loading live database chart metrics...</p>
+                    </div>
+                </div>
+                <div class="analytics-grid">
+                    <div class="chart-card">
+                        <h3>Confirmed Registrations by Event</h3>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="registrationsByEventChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Events by Category</h3>
+                        <div class="chart-canvas-wrap">
+                            <canvas id="eventsByCategoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In-App Notifications -->
+            <div class="dashboard-panel" id="notificationsPanel">
+                <div class="panel-header">
+                    <div class="notif-header-title">
+                        <h2>Notifications <span class="badge-count" id="unreadNotifBadge">0</span></h2>
+                        <p class="notif-subtitle">In-app database alerts refreshed every 30 seconds (no external SMS or email push).</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="markAllReadBtn">Mark All Read</button>
+                </div>
+                <div id="notificationsMessage" class="alert hidden" role="alert"></div>
+                <ul class="notif-list" id="notificationsList">
+                    <li class="notif-empty">Loading notifications...</li>
+                </ul>
+            </div>
+
+            <!-- QR Ticket Check-In -->
+            <div class="dashboard-panel" id="qrCheckInPanel">
+                <div class="panel-header">
+                    <h2>QR Ticket Check-In</h2>
+                </div>
+
+                <div class="checkin-controls">
+                    <div class="form-group">
+                        <label for="checkInEventSelect">Gate Event Filter</label>
+                        <select id="checkInEventSelect">
+                            <option value="">Any Approved Event</option>
+                        </select>
+                    </div>
+                    <p class="checkin-summary" id="checkInAttendanceSummary">Select an event to view live check-in count.</p>
+                </div>
+
+                <div class="checkin-grid">
+                    <div class="checkin-box">
+                        <h3>Camera / Image QR Scanner</h3>
+                        <p class="sandbox-payment-note">Scan a student's QR code using your webcam or upload their downloaded QR PNG image.</p>
+                        <button type="button" class="btn btn-primary btn-sm" id="toggleQrScannerBtn">Start QR Scanner</button>
+                        <div id="qrScannerReader" class="qr-reader-box hidden"></div>
+                    </div>
+
+                    <div class="checkin-box">
+                        <h3>Manual Ticket Code Entry</h3>
+                        <p class="sandbox-payment-note">Enter the ticket token shown on the student's dashboard if no camera is attached.</p>
+                        <form id="manualCheckInForm" class="auth-form">
+                            <div class="form-group">
+                                <label for="manualTicketCodeInput">Ticket Code</label>
+                                <input type="text" id="manualTicketCodeInput" placeholder="e.g., EH-A1B2C3D4E5F67890" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="manualCheckInBtn">Validate &amp; Check In</button>
+                        </form>
+                        <div id="checkInResultBox" class="checkin-result hidden" role="alert"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Approval Queue -->
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h2>Manage Events and Approvals</h2>
+                    <div class="filter-tabs" role="group" aria-label="Filter events by approval status">
+                        <button type="button" class="filter-tab active" data-approval="all">All</button>
+                        <button type="button" class="filter-tab" data-approval="PENDING">Pending</button>
+                        <button type="button" class="filter-tab" data-approval="APPROVED">Approved</button>
+                        <button type="button" class="filter-tab" data-approval="REJECTED">Rejected</button>
+                    </div>
+                </div>
+
+                <div id="adminEventMessage" class="alert hidden" role="alert"></div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Organizer</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Fee</th>
+                                <th>Approval</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminEventsBody">
+                            <tr>
+                                <td colspan="7">Loading events...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Registered Users -->
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h2>Registered Users</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Details (Roll / Club ID)</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersBody">
+                            <tr>
+                                <td colspan="6">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 EventHive. College Event Management System.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/vendor/html5-qrcode.min.js"></script>
+    <script src="/assets/js/vendor/chart.umd.min.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/dashboard.js"></script>
+</body>
+
+</html>

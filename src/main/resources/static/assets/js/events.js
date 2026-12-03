@@ -1,50 +1,12 @@
-
-// // ==============================
-// // EVENT CATEGORY FILTER
-// // ==============================
-
-// const eventTabs = document.querySelectorAll(".event-tab");
-// const eventCards = document.querySelectorAll(".event-card");
-
-// eventTabs.forEach(tab => {
-
-//     tab.addEventListener("click", () => {
-
-//         // Remove active class from all tabs
-//         eventTabs.forEach(item => {
-//             item.classList.remove("active");
-//         });
-
-//         // Activate selected tab
-//         tab.classList.add("active");
-
-//         const selectedCategory = tab.textContent.trim().toLowerCase();
-
-//         // Filter event cards
-//         eventCards.forEach(card => {
-
-//             const eventStatus = card.dataset.status;
-
-//             if (
-//                 selectedCategory === "all events" ||
-//                 selectedCategory === eventStatus
-//             ) {
-//                 card.style.display = "block";
-//             } else {
-//                 card.style.display = "none";
-//             }
-
-//         });
-
-//     });
-
-// });
-
-
 const eventTabs = document.querySelectorAll(".event-tab");
-const eventGrid = document.querySelector(".event-grid");
+const eventGrid = document.getElementById("eventGrid");
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
 
-// Fetch events from the Java backend
+let allEvents = [];
+let selectedStatus = "all";
+
+// Get events from the backend
 async function loadEvents() {
     try {
         const response = await fetch("/api/events");
@@ -54,127 +16,98 @@ async function loadEvents() {
         }
 
         const events = await response.json();
+        allEvents = Array.isArray(events) ? events : [];
 
-        displayEvents(events);
-
+        populateCategoryOptions(allEvents);
+        applyFilters();
     } catch (error) {
-        console.error("Error:", error);
-        eventGrid.innerHTML =
-            "<p>Unable to load events. Please try again.</p>";
+        console.error("Error loading events:", error);
+        showStatusMessage(eventGrid, "Unable to load events. Please try again later.", true);
     }
 }
 
-// Display events on the webpage
-function displayEvents(events) {
-
-    eventGrid.innerHTML = "";
-
-    if (events.length === 0) {
-        eventGrid.innerHTML = "<p>No events available.</p>";
+// Fill the category dropdown from loaded events
+function populateCategoryOptions(events) {
+    if (!categoryFilter) {
         return;
     }
 
-    events.forEach(event => {
-
-        const category = event.category.toLowerCase();
-
-        let emoji = "🎉";
-        let imageClass = "farewell";
-
-        if (category.includes("technology")) {
-            emoji = "💻";
-            imageClass = "hackathon";
-        } else if (category.includes("cultural")) {
-            emoji = "🪔";
-            imageClass = "janmashtami";
-        } else if (category.includes("celebration")) {
-            emoji = "🎓";
-            imageClass = "farewell";
+    const categories = [];
+    events.forEach(function (event) {
+        const category = (event.category || "").trim();
+        if (category && !categories.includes(category)) {
+            categories.push(category);
         }
-
-        const startDate = new Date(event.startDateTime);
-        const formattedDate = startDate.toLocaleDateString(
-            "en-IN",
-            {
-                day: "numeric",
-                month: "long",
-                year: "numeric"
-            }
-        );
-
-        const card = document.createElement("article");
-        card.className = "event-card";
-        card.dataset.status = event.status.toLowerCase();
-
-        card.innerHTML = `
-            <div class="event-image ${imageClass}">
-                <span class="event-emoji">${emoji}</span>
-            </div>
-
-            <div class="event-details">
-                <span class="event-category">
-                    ${event.category}
-                </span>
-
-                <h3>${event.eventName}</h3>
-
-                <p>${event.description}</p>
-
-                <div class="event-meta">
-                    <p><strong>Date:</strong> ${formattedDate}</p>
-                    <p><strong>Venue:</strong> ${event.venue}</p>
-                    <p><strong>Status:</strong> ${event.status}</p>
-                </div>
-
-                <a href="/event-details.html?id=${event.id}" class="event-link">
-                    View Details →
-                </a>
-            </div>
-        `;
-
-        eventGrid.appendChild(card);
     });
 
-    filterEvents("all events");
-}
+    categories.sort();
 
-// Filter events
-function filterEvents(selectedCategory) {
-
-    const eventCards = document.querySelectorAll(".event-card");
-
-    eventCards.forEach(card => {
-
-        const eventStatus = card.dataset.status;
-
-        if (
-            selectedCategory === "all events" ||
-            selectedCategory === eventStatus
-        ) {
-            card.style.display = "block";
-        } else {
-            card.style.display = "none";
-        }
+    categories.forEach(function (category) {
+        const option = document.createElement("option");
+        option.value = category.toLowerCase();
+        option.textContent = category;
+        categoryFilter.appendChild(option);
     });
 }
 
-// Category tab functionality
-eventTabs.forEach(tab => {
+// Filter events by search text, category, and status tab
+function applyFilters() {
+    if (allEvents.length === 0) {
+        showStatusMessage(eventGrid, "No events are available right now.", false);
+        return;
+    }
 
-    tab.addEventListener("click", () => {
+    const searchText = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    const selectedCategory = categoryFilter ? categoryFilter.value.toLowerCase() : "all";
 
-        eventTabs.forEach(item =>
-            item.classList.remove("active")
-        );
+    const filteredEvents = allEvents.filter(function (event) {
+        const status = (event.status || "").toLowerCase();
+        const category = (event.category || "").toLowerCase();
+        const searchableText = [
+            event.eventName || "",
+            event.description || "",
+            event.venue || "",
+            event.organizerName || "",
+            event.category || ""
+        ].join(" ").toLowerCase();
+
+        const matchesStatus = selectedStatus === "all" || status === selectedStatus;
+        const matchesCategory = selectedCategory === "all" || category === selectedCategory;
+        const matchesSearch = !searchText || searchableText.includes(searchText);
+
+        return matchesStatus && matchesCategory && matchesSearch;
+    });
+
+    if (filteredEvents.length === 0) {
+        showStatusMessage(eventGrid, "No matching events found.", false);
+        return;
+    }
+
+    eventGrid.innerHTML = "";
+    filteredEvents.forEach(function (event) {
+        eventGrid.appendChild(createEventCard(event));
+    });
+}
+
+// Handle status tab clicks
+eventTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+        eventTabs.forEach(function (item) {
+            item.classList.remove("active");
+        });
 
         tab.classList.add("active");
-
-        const selectedCategory =
-            tab.textContent.trim().toLowerCase();
-
-        filterEvents(selectedCategory);
+        selectedStatus = tab.dataset.status || tab.textContent.trim().toLowerCase();
+        applyFilters();
     });
 });
 
-// Load events when page opens
+if (searchInput) {
+    searchInput.addEventListener("input", applyFilters);
+}
+
+if (categoryFilter) {
+    categoryFilter.addEventListener("change", applyFilters);
+}
+
 loadEvents();

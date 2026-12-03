@@ -1,7 +1,9 @@
-
 package com.eventhive.eventhive.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -25,13 +27,44 @@ public class Event {
 
     private LocalDateTime endDateTime;
 
+    private LocalDateTime registrationDeadline;
+
+    private Integer capacity;
+
+    private boolean paid = false;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal fee = BigDecimal.ZERO;
+
+    private String approvalStatus = "PENDING";
+
     private String organizerName;
 
-    // Default constructor required by JPA
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "organizer_id")
+    @JsonIgnore
+    private User organizer;
+
+    private LocalDateTime createdAt;
+
+    @Transient
+    private Integer registeredCount = 0;
+
     public Event() {
     }
 
-    // Getters and Setters
+    @PrePersist
+    public void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        if (this.fee == null) {
+            this.fee = BigDecimal.ZERO;
+        }
+        if (this.approvalStatus == null || this.approvalStatus.trim().isEmpty()) {
+            this.approvalStatus = "PENDING";
+        }
+    }
 
     public Long getId() {
         return id;
@@ -89,6 +122,46 @@ public class Event {
         this.endDateTime = endDateTime;
     }
 
+    public LocalDateTime getRegistrationDeadline() {
+        return registrationDeadline;
+    }
+
+    public void setRegistrationDeadline(LocalDateTime registrationDeadline) {
+        this.registrationDeadline = registrationDeadline;
+    }
+
+    public Integer getCapacity() {
+        return capacity;
+    }
+
+    public void setCapacity(Integer capacity) {
+        this.capacity = capacity;
+    }
+
+    public boolean isPaid() {
+        return paid;
+    }
+
+    public void setPaid(boolean paid) {
+        this.paid = paid;
+    }
+
+    public BigDecimal getFee() {
+        return fee;
+    }
+
+    public void setFee(BigDecimal fee) {
+        this.fee = fee;
+    }
+
+    public String getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public void setApprovalStatus(String approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
+
     public String getOrganizerName() {
         return organizerName;
     }
@@ -97,19 +170,57 @@ public class Event {
         this.organizerName = organizerName;
     }
 
+    public User getOrganizer() {
+        return organizer;
+    }
+
+    public void setOrganizer(User organizer) {
+        this.organizer = organizer;
+    }
+
+    public Long getOrganizerId() {
+        return organizer != null ? organizer.getId() : null;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Integer getRegisteredCount() {
+        return registeredCount;
+    }
+
+    public void setRegisteredCount(Integer registeredCount) {
+        this.registeredCount = registeredCount;
+    }
+
+    @Transient
+    public Integer getAvailableSeats() {
+        if (capacity == null) {
+            return null;
+        }
+        int taken = registeredCount != null ? registeredCount : 0;
+        return Math.max(0, capacity - taken);
+    }
+
     // Automatically calculate event status
     @Transient
     public String getStatus() {
+        if (startDateTime == null || endDateTime == null) {
+            return "Upcoming";
+        }
 
         LocalDateTime now = LocalDateTime.now();
 
         if (now.isBefore(startDateTime)) {
             return "Upcoming";
-        } 
-        else if (now.isBefore(endDateTime)) {
+        } else if (now.isBefore(endDateTime)) {
             return "Ongoing";
-        } 
-        else {
+        } else {
             return "Completed";
         }
     }

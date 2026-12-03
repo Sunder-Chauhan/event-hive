@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - EventHive</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+
+<body data-required-role="STUDENT">
+
+    <!-- Top navigation -->
+    <header class="header">
+        <nav class="navbar container" aria-label="Main navigation">
+            <a href="index.html" class="logo">Event<span>Hive</span></a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="student-dashboard.html" class="active">Dashboard</a></li>
+            </ul>
+
+            <div class="nav-buttons" id="navButtons">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="dashboard-header">
+            <div class="container dashboard-header-row">
+                <div>
+                    <span class="role-pill">Student Account</span>
+                    <h1 id="welcomeHeading">Welcome</h1>
+                    <p id="userEmailText">Checking your session...</p>
+                    <p id="userProfileMeta" class="notif-subtitle"></p>
+                </div>
+                <a href="events.html" class="btn btn-primary">Browse Events</a>
+            </div>
+        </section>
+
+        <section class="section container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Upcoming Events</span>
+                    <span class="stat-value" id="upcomingCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Total Campus Events</span>
+                    <span class="stat-value" id="totalEventsCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">My Active Registrations</span>
+                    <span class="stat-value" id="myRegistrationsCount">-</span>
+                </div>
+            </div>
+
+            <!-- In-App Notifications -->
+            <div class="dashboard-panel" id="notificationsPanel">
+                <div class="panel-header">
+                    <div class="notif-header-title">
+                        <h2>Notifications <span class="badge-count" id="unreadNotifBadge">0</span></h2>
+                        <p class="notif-subtitle">In-app database alerts refreshed every 30 seconds (no external SMS or email push).</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="markAllReadBtn">Mark All Read</button>
+                </div>
+                <div id="notificationsMessage" class="alert hidden" role="alert"></div>
+                <ul class="notif-list" id="notificationsList">
+                    <li class="notif-empty">Loading notifications...</li>
+                </ul>
+            </div>
+
+            <!-- Student Registrations Table -->
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h2>My Registrations</h2>
+                </div>
+                <div id="studentRegMessage" class="alert hidden" role="alert"></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Date</th>
+                                <th>Venue</th>
+                                <th>Fee</th>
+                                <th>Status</th>
+                                <th>Ticket</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentRegistrationsBody">
+                            <tr>
+                                <td colspan="7">Loading your registrations...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- QR Ticket Preview -->
+            <div class="dashboard-panel hidden" id="ticketQrPanel">
+                <div class="panel-header">
+                    <h2 id="ticketQrTitle">Event QR Ticket</h2>
+                    <button type="button" class="btn btn-secondary btn-sm" id="closeTicketQrBtn">Close</button>
+                </div>
+                <div class="qr-ticket-card">
+                    <img id="ticketQrImage" class="qr-ticket-image" src="" alt="Event Entry QR Code">
+                    <div class="qr-ticket-info">
+                        <p><strong>Ticket Code:</strong> <span id="ticketCodeValue" class="ticket-code-text"></span></p>
+                        <p><strong>Check-In Status:</strong> <span id="ticketStatusValue"></span></p>
+                        <p><strong>Date:</strong> <span id="ticketEventDateValue"></span></p>
+                        <p><strong>Venue:</strong> <span id="ticketEventVenueValue"></span></p>
+                        <p class="sandbox-payment-note">Show this QR code at the event entrance for Admin verification.</p>
+                        <div class="form-actions">
+                            <a id="downloadQrLink" class="btn btn-primary btn-sm" href="#" download="eventhive-ticket.png">Download QR PNG</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Events -->
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h2>Upcoming Campus Events</h2>
+                    <a href="events.html" class="text-link">View All Events</a>
+                </div>
+                <div class="event-grid" id="dashboardEventsGrid">
+                    <p class="status-message">Loading events...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 EventHive. College Event Management System.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/dashboard.js"></script>
+</body>
+
+</html>

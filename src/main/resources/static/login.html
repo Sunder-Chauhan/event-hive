@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EventHive</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+
+<body>
+
+    <!-- Top navigation -->
+    <header class="header">
+        <nav class="navbar container" aria-label="Main navigation">
+            <a href="index.html" class="logo">Event<span>Hive</span></a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-buttons" id="navButtons">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="signup.html" class="btn btn-primary">Sign Up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth-section container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <span class="section-tag">Account Access</span>
+                <h1>Log In to EventHive</h1>
+                <p>Enter your registered email and password to open your dashboard.</p>
+            </div>
+
+            <div id="authMessage" class="alert hidden" role="alert"></div>
+            <p id="verifyLinkWrap" class="hidden" style="margin-bottom: 16px;">
+                <a id="verifyOtpLink" href="verify-otp.html" class="btn btn-secondary btn-full">Go to OTP Verification</a>
+            </p>
+
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" name="email" placeholder="student@college.edu" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <label class="form-checkbox">
+                    <input type="checkbox" id="showLoginPassword">
+                    <span>Show password</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">Log In</button>
+            </form>
+
+            <p class="auth-footer">
+                Need an account? <a href="signup.html">Sign up here</a>
+            </p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+        <div class="container">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">Event<span>Hive</span></a>
+                    <p>College Event Management Portal built with Spring Boot and MySQL.</p>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Explore</h4>
+                    <a href="index.html">Home</a>
+                    <a href="events.html">Events</a>
+                    <a href="index.html#about">About</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <a href="mailto:eventhive@example.com">eventhive@example.com</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 EventHive. College Event Management System.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+
+</html>

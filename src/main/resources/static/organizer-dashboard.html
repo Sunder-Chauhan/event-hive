@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizer Dashboard - EventHive</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+
+<body data-required-role="ORGANIZER">
+
+    <!-- Top navigation -->
+    <header class="header">
+        <nav class="navbar container" aria-label="Main navigation">
+            <a href="index.html" class="logo">Event<span>Hive</span></a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="organizer-dashboard.html" class="active">Dashboard</a></li>
+            </ul>
+
+            <div class="nav-buttons" id="navButtons">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="dashboard-header">
+            <div class="container dashboard-header-row">
+                <div>
+                    <span class="role-pill">Club Organizer</span>
+                    <h1 id="welcomeHeading">Welcome</h1>
+                    <p id="userEmailText">Checking your session...</p>
+                    <p id="userProfileMeta" class="notif-subtitle"></p>
+                </div>
+                <a href="events.html" class="btn btn-secondary">View Public Events</a>
+            </div>
+        </section>
+
+        <section class="section container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">My Events</span>
+                    <span class="stat-value" id="myEventsCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Approved Events</span>
+                    <span class="stat-value" id="approvedEventsCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Pending Approvals</span>
+                    <span class="stat-value" id="pendingEventsCount">-</span>
+                </div>
+            </div>
+
+            <!-- In-App Notifications -->
+            <div class="dashboard-panel" id="notificationsPanel">
+                <div class="panel-header">
+                    <div class="notif-header-title">
+                        <h2>Notifications <span class="badge-count" id="unreadNotifBadge">0</span></h2>
+                        <p class="notif-subtitle">In-app database alerts refreshed every 30 seconds (no external SMS or email push).</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="markAllReadBtn">Mark All Read</button>
+                </div>
+                <div id="notificationsMessage" class="alert hidden" role="alert"></div>
+                <ul class="notif-list" id="notificationsList">
+                    <li class="notif-empty">Loading notifications...</li>
+                </ul>
+            </div>
+
+            <!-- Create / Edit Event Form -->
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h2 id="eventFormHeading">Create New Event</h2>
+                </div>
+
+                <div id="eventFormMessage" class="alert hidden" role="alert"></div>
+
+                <form id="eventForm" class="auth-form">
+                    <input type="hidden" id="eventIdInput">
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="eventName">Event Title</label>
+                            <input type="text" id="eventName" placeholder="e.g., Coding Workshop" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="eventCategory">Category</label>
+                            <select id="eventCategory" required>
+                                <option value="">Select category</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Cultural">Cultural</option>
+                                <option value="Festival">Festival</option>
+                                <option value="Celebration">Celebration</option>
+                                <option value="Workshop">Workshop</option>
+                                <option value="Sports">Sports</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="eventVenue">Venue</label>
+                            <input type="text" id="eventVenue" placeholder="e.g., Seminar Hall" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="organizerNameInput">Club / Organizer Name</label>
+                            <input type="text" id="organizerNameInput" placeholder="e.g., Coding Club" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="startDateTime">Start Date and Time</label>
+                            <input type="datetime-local" id="startDateTime" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="endDateTime">End Date and Time</label>
+                            <input type="datetime-local" id="endDateTime" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="registrationDeadline">Registration Deadline</label>
+                            <input type="datetime-local" id="registrationDeadline" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="eventCapacity">Capacity (Seats)</label>
+                            <input type="number" id="eventCapacity" min="1" placeholder="e.g., 100" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="eventPaid">Event Type</label>
+                            <select id="eventPaid">
+                                <option value="false">Free Event</option>
+                                <option value="true">Paid Event</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="eventFee">Fee (INR)</label>
+                            <input type="number" id="eventFee" min="0" step="0.01" value="0" disabled>
+                        </div>
+
+                        <div class="form-group form-grid-full">
+                            <label for="eventDescription">Description</label>
+                            <textarea id="eventDescription" rows="3" placeholder="Describe what the event covers" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="saveEventBtn">Submit Event</button>
+                        <button type="button" class="btn btn-secondary hidden" id="cancelEditBtn">Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- My Events Table -->
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h2>My Events</h2>
+                </div>
+                <div id="organizerTableMessage" class="alert hidden" role="alert"></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Seats (Booked / Total)</th>
+                                <th>Fee</th>
+                                <th>Approval</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="organizerEventsBody">
+                            <tr>
+                                <td colspan="7">Loading your events...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Event Participants Panel -->
+            <div class="dashboard-panel hidden" id="participantsPanel">
+                <div class="panel-header">
+                    <h2 id="participantsTitle">Event Participants</h2>
+                    <button type="button" class="btn btn-secondary btn-sm" id="closeParticipantsBtn">Close</button>
+                </div>
+                <div id="participantsMessage" class="alert hidden" role="alert"></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Roll No / Course / Batch</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Registered On</th>
+                            </tr>
+                        </thead>
+                        <tbody id="participantsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 EventHive. College Event Management System.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/dashboard.js"></script>
+</body>
+
+</html>

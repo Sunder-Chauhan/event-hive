@@ -1,141 +1,120 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explore Events | EventHive</title>
-
+    <title>Events - EventHive</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/events.css">
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-    <!-- Navigation Bar -->
+    <!-- Top navigation -->
     <header class="header">
-        <nav class="navbar">
-            <a href="index.html" class="logo">Event<span>Hive.</span></a>
+        <nav class="navbar container" aria-label="Main navigation">
+            <a href="index.html" class="logo">Event<span>Hive</span></a>
 
-            <ul class="nav-links">
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
                 <li><a href="index.html">Home</a></li>
-                <li><a href="events.html" class="active">Explore Events</a></li>
-                <li><a href="index.html#about">About Us</a></li>
+                <li><a href="events.html" class="active">Events</a></li>
+                <li><a href="index.html#about">About</a></li>
                 <li><a href="index.html#contact">Contact</a></li>
             </ul>
 
-            <div class="nav-buttons">
-                <a href="login.html" class="login-btn">Login</a>
-                <a href="signup.html" class="signup-btn">Get Started</a>
+            <div class="nav-buttons" id="navButtons">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="signup.html" class="btn btn-primary">Sign Up</a>
             </div>
         </nav>
     </header>
 
-    <!-- Events Page Heading -->
-    <section class="events-hero">
-        <span class="section-tag">CAMPUS HAPPENINGS</span>
-        <h1>Explore <span>Events.</span></h1>
-        <p>Discover what's happening, find your interests and be part of something memorable.</p>
-    </section>
+    <main>
+        <!-- Page heading -->
+        <section class="page-header">
+            <div class="container">
+                <span class="section-tag">Campus Calendar</span>
+                <h1>Upcoming Events</h1>
+                <p>Browse college events, search by keyword, or filter by category and status.</p>
+            </div>
+        </section>
 
-    <!-- Event Categories -->
-    <section class="events-container">
+        <!-- Search, filters, and event cards -->
+        <section class="section container">
+            <div class="events-toolbar">
+                <div class="filter-inputs">
+                    <div class="input-group">
+                        <label for="searchInput">Search Events</label>
+                        <input type="search" id="searchInput" placeholder="Search by title, venue, or organizer">
+                    </div>
 
-        <div class="event-tabs">
-            <button class="event-tab active">All Events</button>
-            <button class="event-tab">Upcoming</button>
-            <button class="event-tab">Ongoing</button>
-            <button class="event-tab">Completed</button>
+                    <div class="input-group">
+                        <label for="categoryFilter">Category</label>
+                        <select id="categoryFilter">
+                            <option value="all">All Categories</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="event-tabs" role="group" aria-label="Filter events by status">
+                    <button type="button" class="event-tab active" data-status="all">All Events</button>
+                    <button type="button" class="event-tab" data-status="upcoming">Upcoming</button>
+                    <button type="button" class="event-tab" data-status="ongoing">Ongoing</button>
+                    <button type="button" class="event-tab" data-status="completed">Completed</button>
+                </div>
+            </div>
+
+            <div class="event-grid" id="eventGrid">
+                <p class="status-message">Loading events...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+        <div class="container">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">Event<span>Hive</span></a>
+                    <p>College Event Management Portal built with Spring Boot and MySQL.</p>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Explore</h4>
+                    <a href="index.html">Home</a>
+                    <a href="events.html">Events</a>
+                    <a href="index.html#about">About</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <a href="mailto:eventhive@example.com">eventhive@example.com</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 EventHive. College Event Management System.</p>
+            </div>
         </div>
+    </footer>
 
-        <!-- Event Cards will be added here in the next step -->
-
-<div class="event-grid">
-
-    <!-- Farewell -->
-    <article class="event-card" data-status="upcoming">
-        <div class="event-image farewell">
-            <span class="event-emoji">🎓</span>
-        </div>
-        <div class="event-details">
-            <span class="event-category">CELEBRATION</span>
-            <h3>Farewell Party</h3>
-            <p>A beautiful celebration of memories, friendships and new beginnings.</p>
-            <a href="#" class="event-link">View Details →</a>
-        </div>
-    </article>
-
-    <!-- Christmas -->
-    <article class="event-card" data-status="upcoming">
-        <div class="event-image christmas">
-            <span class="event-emoji">🎄</span>
-        </div>
-        <div class="event-details">
-            <span class="event-category">FESTIVAL</span>
-            <h3>Christmas Celebration</h3>
-            <p>Celebrate the season with music, decorations, fun and festive moments.</p>
-            <a href="#" class="event-link">View Details →</a>
-        </div>
-    </article>
-
-    <!-- Deepotsav -->
-    <article class="event-card" data-status="completed">
-        <div class="event-image deepotsav">
-            <span class="event-emoji">🪔</span>
-        </div>
-        <div class="event-details">
-            <span class="event-category">CULTURAL</span>
-            <h3>Deepotsav</h3>
-            <p>An evening filled with lights, traditions, creativity and celebration.</p>
-            <a href="#" class="event-link">View Details →</a>
-        </div>
-    </article>
-
-    <!-- Hackathon -->
-    <article class="event-card" data-status="completed">
-        <div class="event-image hackathon">
-            <span class="event-emoji">💻</span>
-        </div>
-        <div class="event-details">
-            <span class="event-category">TECHNOLOGY</span>
-            <h3>Hackathon 2K26</h3>
-            <p>A platform for innovative ideas, teamwork and exciting technical challenges.</p>
-            <a href="#" class="event-link">View Details →</a>
-        </div>
-    </article>
-
-    <!-- Janmashtami -->
-    <article class="event-card" data-status="completed">
-        <div class="event-image janmashtami">
-            <span class="event-emoji">🦚</span>
-        </div>
-        <div class="event-details">
-            <span class="event-category">CULTURAL</span>
-            <h3>Janmashtami Celebration</h3>
-            <p>Experience the joy of culture, devotion, performances and traditions.</p>
-            <a href="#" class="event-link">View Details →</a>
-        </div>
-    </article>
-
-    <!-- Teachers Day -->
-    <article class="event-card" data-status="completed">
-        <div class="event-image teachers">
-            <span class="event-emoji">🌷</span>
-        </div>
-        <div class="event-details">
-            <span class="event-category">CELEBRATION</span>
-            <h3>Teachers' Day</h3>
-            <p>A special day dedicated to appreciating our teachers and their guidance.</p>
-            <a href="#" class="event-link">View Details →</a>
-        </div>
-    </article>
-
-</div>
-
-
-    </section>
-
+    <script src="/assets/js/main.js"></script>
     <script src="/assets/js/events.js"></script>
 </body>
+
 </html>

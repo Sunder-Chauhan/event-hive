@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - EventHive</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/portal.css">
+</head>
+
+<body>
+
+    <!-- Top navigation -->
+    <header class="header">
+        <nav class="navbar container" aria-label="Main navigation">
+            <a href="index.html" class="logo">Event<span>Hive</span></a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-buttons" id="navButtons">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="signup.html" class="btn btn-primary">Sign Up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="auth-section container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <span class="section-tag">New Account</span>
+                <h1>Create an Account</h1>
+                <p>Register as a student or club organizer to use EventHive.</p>
+            </div>
+
+            <div id="authMessage" class="alert hidden" role="alert"></div>
+            <p id="signupVerifyLinkWrap" class="hidden" style="margin-bottom: 12px;">
+                <a id="signupVerifyLink" class="text-link" href="verify-otp.html">Continue to OTP Verification</a>
+            </p>
+
+            <form id="signupForm" class="auth-form">
+                <div class="form-group">
+                    <label for="userRole">Account Role</label>
+                    <select id="userRole" name="role" required>
+                        <option value="STUDENT">Student</option>
+                        <option value="ORGANIZER">Club Organizer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName" id="fullNameLabel">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupEmail">Email Address</label>
+                    <input type="email" id="signupEmail" name="email" placeholder="student@college.edu" required>
+                </div>
+
+                <div id="studentFieldsGroup" class="auth-form">
+                    <div class="form-group">
+                        <label for="rollNo">Roll No</label>
+                        <input type="text" id="rollNo" name="rollNo" placeholder="e.g., 24BSC101" maxlength="50" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="course">Course</label>
+                        <input type="text" id="course" name="course" placeholder="e.g., BSc Computer Science" maxlength="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="batch">Batch</label>
+                        <input type="text" id="batch" name="batch" placeholder="e.g., 2024-2027" maxlength="50" required>
+                    </div>
+                </div>
+
+                <div id="clubFieldsGroup" class="auth-form hidden">
+                    <div class="form-group">
+                        <label for="clubId">Club ID (6 Digits)</label>
+                        <input type="text" id="clubId" name="clubId" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="e.g., 104521" disabled>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input type="password" id="signupPassword" name="password" placeholder="At least 6 characters" minlength="6" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter your password" minlength="6" required>
+                </div>
+
+                <label class="form-checkbox">
+                    <input type="checkbox" id="showSignupPassword">
+                    <span>Show password</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-full" id="signupSubmitBtn">Create Account</button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account? <a href="login.html">Log in here</a>
+            </p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+        <div class="container">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">Event<span>Hive</span></a>
+                    <p>College Event Management Portal built with Spring Boot and MySQL.</p>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Explore</h4>
+                    <a href="index.html">Home</a>
+                    <a href="events.html">Events</a>
+                    <a href="index.html#about">About</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <a href="mailto:eventhive@example.com">eventhive@example.com</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 EventHive. College Event Management System.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/auth.js"></script>
+</body>
+
+</html>
