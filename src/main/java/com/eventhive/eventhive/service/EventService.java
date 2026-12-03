@@ -20,15 +20,18 @@ public class EventService {
     private final RegistrationRepository registrationRepository;
     private final PaymentRepository paymentRepository;
     private final TicketRepository ticketRepository;
+    private final GalleryService galleryService;
 
     public EventService(EventRepository eventRepository,
                         RegistrationRepository registrationRepository,
                         PaymentRepository paymentRepository,
-                        TicketRepository ticketRepository) {
+                        TicketRepository ticketRepository,
+                        GalleryService galleryService) {
         this.eventRepository = eventRepository;
         this.registrationRepository = registrationRepository;
         this.paymentRepository = paymentRepository;
         this.ticketRepository = ticketRepository;
+        this.galleryService = galleryService;
     }
 
     // Return approved events for public student browsing
@@ -128,6 +131,7 @@ public class EventService {
         ticketRepository.deleteByRegistration_Event_Id(id);
         paymentRepository.deleteByRegistration_Event_Id(id);
         registrationRepository.deleteByEvent_Id(id);
+        galleryService.deleteGalleryItemsForEvent(id);
         eventRepository.deleteById(id);
     }
 

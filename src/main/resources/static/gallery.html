@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Gallery - EventHive</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/events.css">
+</head>
+
+<body>
+
+    <!-- Top navigation -->
+    <header class="header">
+        <nav class="navbar container" aria-label="Main navigation">
+            <a href="index.html" class="logo">Event<span>Hive</span></a>
+
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="gallery.html" class="active">Gallery</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-buttons" id="navButtons">
+                <a href="login.html" class="btn btn-secondary">Login</a>
+                <a href="signup.html" class="btn btn-primary">Sign Up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <span class="section-tag">Campus Moments</span>
+                <h1>Event Photos &amp; Videos Gallery</h1>
+                <p>Browse photos and video highlights uploaded by campus clubs and administrators.</p>
+            </div>
+        </section>
+
+        <section class="section container">
+            <div class="events-toolbar">
+                <div class="filter-inputs">
+                    <div class="input-group">
+                        <label for="gallerySearchInput">Search Gallery</label>
+                        <input type="search" id="gallerySearchInput" placeholder="Search by caption, event name, or club">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="galleryEventFilter">Event</label>
+                        <select id="galleryEventFilter">
+                            <option value="all">All Events</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="event-tabs" role="group" aria-label="Filter gallery by media type">
+                    <button type="button" class="event-tab active" data-media-type="all">All Media</button>
+                    <button type="button" class="event-tab" data-media-type="PHOTO">Photos</button>
+                    <button type="button" class="event-tab" data-media-type="VIDEO">Videos</button>
+                </div>
+            </div>
+
+            <p class="gallery-count-line" id="galleryCountLine"></p>
+
+            <div class="gallery-grid" id="publicGalleryGrid">
+                <p class="status-message">Loading gallery media...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+        <div class="container">
+            <div class="footer-main">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">Event<span>Hive</span></a>
+                    <p>College Event Management Portal built with Spring Boot and MySQL.</p>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Explore</h4>
+                    <a href="index.html">Home</a>
+                    <a href="events.html">Events</a>
+                    <a href="gallery.html">Gallery</a>
+                    <a href="index.html#about">About</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Contact</h4>
+                    <a href="mailto:eventhive@mycollege.ac.in">eventhive@mycollege.ac.in</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 EventHive. College Event Management System.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/gallery-common.js"></script>
+    <script src="/assets/js/gallery.js"></script>
+</body>
+
+</html>

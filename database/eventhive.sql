@@ -106,6 +106,46 @@ CREATE TABLE IF NOT EXISTS faqs (
     PRIMARY KEY (id)
 );
 
+CREATE TABLE IF NOT EXISTS gallery_items (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    event_id BIGINT NOT NULL,
+    uploaded_by_id BIGINT,
+    uploader_name VARCHAR(255),
+    media_type VARCHAR(20) NOT NULL,
+    caption VARCHAR(500),
+    file_name VARCHAR(255) NOT NULL,
+    original_file_name VARCHAR(255),
+    content_type VARCHAR(100) NOT NULL,
+    file_size BIGINT,
+    created_at DATETIME(6),
+    PRIMARY KEY (id),
+    CONSTRAINT fk_gallery_event FOREIGN KEY (event_id) REFERENCES events(id),
+    CONSTRAINT fk_gallery_user FOREIGN KEY (uploaded_by_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS hero_slides (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    slot_number INT NOT NULL UNIQUE,
+    title VARCHAR(150),
+    subtitle VARCHAR(400),
+    file_name VARCHAR(255),
+    original_file_name VARCHAR(255),
+    content_type VARCHAR(100),
+    updated_at DATETIME(6),
+    PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(180) NOT NULL,
+    subject VARCHAR(180) NOT NULL,
+    message VARCHAR(2000) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'NEW',
+    created_at DATETIME(6),
+    PRIMARY KEY (id)
+);
+
 -- Sample campus events for local testing (Upcoming, Ongoing, and Completed)
 INSERT INTO events (
     event_name, description, category, venue,

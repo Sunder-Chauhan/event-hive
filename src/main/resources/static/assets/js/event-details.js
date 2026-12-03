@@ -590,17 +590,68 @@ async function loadEventDetails() {
         const registrationSection = document.createElement("div");
         registrationSection.id = "registrationActionBox";
 
+        const gallerySection = document.createElement("div");
+        gallerySection.id = "eventGallerySection";
+        gallerySection.className = "gallery-section";
+
         card.appendChild(heading);
         card.appendChild(infoGrid);
         card.appendChild(registrationSection);
+        card.appendChild(gallerySection);
 
         detailContainer.innerHTML = "";
         detailContainer.appendChild(card);
 
-        await renderRegistrationSection(event, registrationSection);
+        await Promise.all([
+            renderRegistrationSection(event, registrationSection),
+            renderEventGallerySection(event, gallerySection)
+        ]);
     } catch (error) {
         console.error("Error loading event details:", error);
         showStatusMessage(detailContainer, "Unable to load event details. The event may not exist.", true);
+    }
+}
+
+async function renderEventGallerySection(event, container) {
+    const header = document.createElement("div");
+    header.className = "gallery-section-header";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Event Photos & Videos";
+
+    const fullGalleryLink = document.createElement("a");
+    fullGalleryLink.className = "text-link";
+    fullGalleryLink.href = "/gallery.html?eventId=" + encodeURIComponent(event.id);
+    fullGalleryLink.textContent = "Open in Event Gallery";
+
+    header.appendChild(heading);
+    header.appendChild(fullGalleryLink);
+
+    const grid = document.createElement("div");
+    grid.className = "gallery-grid";
+
+    container.innerHTML = "";
+    container.appendChild(header);
+    container.appendChild(grid);
+
+    try {
+        const res = await fetch("/api/gallery?eventId=" + encodeURIComponent(event.id));
+        if (!res.ok) {
+            showStatusMessage(grid, "Unable to load event media right now.", true);
+            return;
+        }
+        const items = await res.json();
+        if (!Array.isArray(items) || items.length === 0) {
+            showStatusMessage(grid, "No photos or videos have been uploaded for this event yet.", false);
+            return;
+        }
+
+        grid.innerHTML = "";
+        items.forEach(function (item, index) {
+            grid.appendChild(createGalleryCard(item, index, items, {}));
+        });
+    } catch (err) {
+        showStatusMessage(grid, "Unable to load event media right now.", true);
     }
 }
 

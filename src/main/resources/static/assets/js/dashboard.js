@@ -9,6 +9,11 @@ let isSubmittingCheckIn = false;
 let notificationsPollTimer = null;
 let regByEventChart = null;
 let eventsByCategoryChart = null;
+let dashboardGalleryRole = "";
+let dashboardGalleryItems = [];
+let selectedDashboardGalleryType = "all";
+let galleryPreviewObjectUrls = [];
+let slidePreviewObjectUrls = {};
 
 // Show an alert banner in a dashboard panel
 function showPanelMessage(elementId, message, type) {
@@ -74,10 +79,12 @@ async function initDashboard() {
             loadStudentDashboard();
         } else if (userRole === "ORGANIZER") {
             setupOrganizerForm();
+            setupDashboardGallery("ORGANIZER");
             loadOrganizerDashboard();
         } else if (userRole === "ADMIN") {
             setupAdminFilters();
             setupAdminCheckIn();
+            setupDashboardGallery("ADMIN");
             loadAdminDashboard();
         }
     } catch (error) {
@@ -518,6 +525,11 @@ async function loadOrganizerDashboard() {
         }
 
         organizerEvents = await response.json();
+        syncDashboardGalleryEvents(organizerEvents);
+        loadDashboardGallery();
+        loadAdminSlides();
+        loadAdminContacts();
+
         const approvedCount = organizerEvents.filter(function (e) {
             return (e.approvalStatus || "").toUpperCase() === "APPROVED";
         }).length;
@@ -791,7 +803,11 @@ async function loadAdminDashboard() {
             adminEvents = await eventsResponse.json();
             renderAdminEvents();
             populateCheckInEvents();
+            syncDashboardGalleryEvents(adminEvents);
         }
+        loadDashboardGallery();
+        loadAdminSlides();
+        loadAdminContacts();
 
         const users = Array.isArray(data.users) ? data.users : [];
         usersBody.innerHTML = "";
@@ -1375,6 +1391,720 @@ function formatUserProfileSummary(user) {
         return "Club ID: " + user.clubId;
     }
     return "";
+}
+
+// Shared Event Gallery upload, preview, filtering, and deletion for Club & Admin dashboards
+function clearGalleryUploadPreviews() {
+    galleryPreviewObjectUrls.forEach(function (url) {
+        URL.revokeObjectURL(url);
+    });
+    galleryPreviewObjectUrls = [];
+
+    const previewBox = document.getElementById("galleryUploadPreview");
+    if (previewBox) {
+        previewBox.innerHTML = "";
+        previewBox.classList.add("hidden");
+    }
+}
+
+function renderGalleryUploadPreviews(files) {
+    clearGalleryUploadPreviews();
+    const previewBox = document.getElementById("galleryUploadPreview");
+    if (!previewBox || !files || files.length === 0) {
+        return;
+    }
+
+    Array.from(files).forEach(function (file) {
+        const tile = document.createElement("div");
+        tile.className = "gallery-preview-tile";
+
+        const objUrl = URL.createObjectURL(file);
+        galleryPreviewObjectUrls.push(objUrl);
+
+        if ((file.type || "").startsWith("video/")) {
+            const video = document.createElement("video");
+            video.src = objUrl;
+            video.muted = true;
+            video.preload = "metadata";
+            tile.appendChild(video);
+        } else {
+            const img = document.createElement("img");
+            img.src = objUrl;
+            img.alt = file.name;
+            tile.appendChild(img);
+        }
+
+        const label = document.createElement("div");
+        label.className = "gallery-preview-name";
+        label.textContent = file.name;
+        tile.appendChild(label);
+
+        previewBox.appendChild(tile);
+    });
+
+    previewBox.classList.remove("hidden");
+}
+
+function syncDashboardGalleryEvents(events) {
+    const select = document.getElementById("galleryEventSelect");
+    const uploadBtn = document.getElementById("galleryUploadBtn");
+    if (!select) {
+        return;
+    }
+
+    const previousValue = select.value;
+    select.innerHTML = "";
+
+    if (!Array.isArray(events) || events.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = dashboardGalleryRole === "ORGANIZER"
+            ? "Create an event first to upload gallery media"
+            : "No events available yet";
+        select.appendChild(opt);
+        if (uploadBtn) {
+            uploadBtn.disabled = true;
+        }
+        return;
+    }
+
+    if (uploadBtn) {
+        uploadBtn.disabled = false;
+    }
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select an event";
+    select.appendChild(placeholder);
+
+    events.forEach(function (ev) {
+        const opt = document.createElement("option");
+        opt.value = String(ev.id);
+        const approval = (ev.approvalStatus || "PENDING").toUpperCase();
+        const ownerSuffix = dashboardGalleryRole === "ADMIN" && ev.organizerName
+            ? " - " + ev.organizerName
+            : "";
+        opt.textContent = (ev.eventName || ("Event #" + ev.id)) + ownerSuffix + " [" + approval + "]";
+        select.appendChild(opt);
+    });
+
+    if (previousValue && Array.from(select.options).some(function (o) { return o.value === previousValue; })) {
+        select.value = previousValue;
+    }
+}
+
+function populateDashboardGalleryFilterDropdown(items) {
+    const filterSelect = document.getElementById("dashboardGalleryFilterEvent");
+    if (!filterSelect) {
+        return;
+    }
+
+    const previous = filterSelect.value || "all";
+    const eventMap = new Map();
+    items.forEach(function (item) {
+        if (item.eventId && !eventMap.has(String(item.eventId))) {
+            eventMap.set(String(item.eventId), item.eventName || ("Event #" + item.eventId));
+        }
+    });
+
+    filterSelect.innerHTML = "";
+    const allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = dashboardGalleryRole === "ADMIN" ? "All Events" : "All My Events";
+    filterSelect.appendChild(allOpt);
+
+    Array.from(eventMap.entries()).forEach(function (entry) {
+        const opt = document.createElement("option");
+        opt.value = entry[0];
+        opt.textContent = entry[1];
+        filterSelect.appendChild(opt);
+    });
+
+    if (previous !== "all" && eventMap.has(previous)) {
+        filterSelect.value = previous;
+    }
+}
+
+function renderDashboardGallery() {
+    const grid = document.getElementById("dashboardGalleryGrid");
+    if (!grid) {
+        return;
+    }
+
+    const filterSelect = document.getElementById("dashboardGalleryFilterEvent");
+    const selectedEventId = filterSelect ? filterSelect.value : "all";
+
+    const filtered = dashboardGalleryItems.filter(function (item) {
+        const matchesType = selectedDashboardGalleryType === "all"
+            || (item.mediaType || "").toUpperCase() === selectedDashboardGalleryType;
+        const matchesEvent = selectedEventId === "all"
+            || String(item.eventId) === String(selectedEventId);
+        return matchesType && matchesEvent;
+    });
+
+    if (filtered.length === 0) {
+        showStatusMessage(
+            grid,
+            dashboardGalleryItems.length === 0
+                ? "No photos or videos uploaded yet. Use the upload form above to add media."
+                : "No media items match the selected filter.",
+            false
+        );
+        return;
+    }
+
+    grid.innerHTML = "";
+    filtered.forEach(function (item, index) {
+        grid.appendChild(createGalleryCard(item, index, filtered, {
+            inlineVideoControls: true,
+            showApprovalStatus: true,
+            onDelete: deleteDashboardGalleryItem
+        }));
+    });
+}
+
+async function loadDashboardGallery() {
+    const grid = document.getElementById("dashboardGalleryGrid");
+    if (!grid) {
+        return;
+    }
+
+    const endpoint = dashboardGalleryRole === "ADMIN" ? "/api/gallery/admin" : "/api/gallery/my";
+    try {
+        const response = await fetch(endpoint);
+        if (!response.ok) {
+            throw new Error("Unable to load gallery items.");
+        }
+
+        dashboardGalleryItems = await response.json();
+        const badge = document.getElementById("dashboardGalleryBadge");
+        if (badge) {
+            badge.textContent = String(dashboardGalleryItems.length);
+        }
+        const statCount = document.getElementById("myGalleryCount");
+        if (statCount) {
+            statCount.textContent = String(dashboardGalleryItems.length);
+        }
+
+        populateDashboardGalleryFilterDropdown(dashboardGalleryItems);
+        renderDashboardGallery();
+    } catch (error) {
+        console.error("Dashboard gallery load error:", error);
+        showStatusMessage(grid, "Unable to load gallery media right now.", true);
+    }
+}
+
+async function deleteDashboardGalleryItem(item, deleteBtn) {
+    if (!window.confirm("Delete this media item from the gallery?")) {
+        return;
+    }
+
+    hidePanelMessage("dashboardGalleryActionMessage");
+    if (deleteBtn) {
+        deleteBtn.disabled = true;
+    }
+
+    try {
+        const response = await fetch("/api/gallery/" + encodeURIComponent(item.id), {
+            method: "DELETE"
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            showPanelMessage("dashboardGalleryActionMessage", data.message || "Unable to delete media.", "error");
+            if (deleteBtn) {
+                deleteBtn.disabled = false;
+            }
+            return;
+        }
+
+        showPanelMessage("dashboardGalleryActionMessage", "Media item removed from gallery.", "success");
+        loadDashboardGallery();
+        loadAdminSlides();
+        loadAdminContacts();
+    } catch (error) {
+        console.error("Delete gallery item error:", error);
+        showPanelMessage("dashboardGalleryActionMessage", "Unable to delete media right now.", "error");
+        if (deleteBtn) {
+            deleteBtn.disabled = false;
+        }
+    }
+}
+
+async function handleGalleryUploadSubmit(event) {
+    event.preventDefault();
+    hidePanelMessage("galleryUploadMessage");
+
+    const eventSelect = document.getElementById("galleryEventSelect");
+    const fileInput = document.getElementById("galleryFileInput");
+    const captionInput = document.getElementById("galleryCaptionInput");
+    const uploadBtn = document.getElementById("galleryUploadBtn");
+
+    const eventId = eventSelect ? eventSelect.value : "";
+    const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
+    const caption = captionInput ? captionInput.value.trim() : "";
+
+    if (!eventId) {
+        showPanelMessage("galleryUploadMessage", "Please select an event first.", "error");
+        return;
+    }
+    if (files.length === 0) {
+        showPanelMessage("galleryUploadMessage", "Please choose at least one photo or video.", "error");
+        return;
+    }
+
+    const maxBytes = 50 * 1024 * 1024;
+    const oversized = files.find(function (f) { return f.size > maxBytes; });
+    if (oversized) {
+        showPanelMessage("galleryUploadMessage", "'" + oversized.name + "' exceeds the 50 MB file size limit.", "error");
+        return;
+    }
+
+    uploadBtn.disabled = true;
+    let uploadedCount = 0;
+
+    try {
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            uploadBtn.textContent = "Uploading " + (i + 1) + " of " + files.length + "...";
+
+            const formData = new FormData();
+            formData.append("eventId", eventId);
+            formData.append("file", file);
+            if (caption) {
+                formData.append("caption", caption);
+            }
+
+            const response = await fetch("/api/gallery/upload", {
+                method: "POST",
+                body: formData
+            });
+            const data = await response.json().catch(function () {
+                return {};
+            });
+            if (!response.ok) {
+                throw new Error(data.message || ("Failed to upload " + file.name));
+            }
+            uploadedCount++;
+        }
+
+        fileInput.value = "";
+        if (captionInput) {
+            captionInput.value = "";
+        }
+        clearGalleryUploadPreviews();
+        showPanelMessage(
+            "galleryUploadMessage",
+            uploadedCount === 1
+                ? "Photo / video uploaded to gallery successfully!"
+                : uploadedCount + " media files uploaded to gallery successfully!",
+            "success"
+        );
+        loadDashboardGallery();
+        loadAdminSlides();
+        loadAdminContacts();
+    } catch (error) {
+        console.error("Gallery upload error:", error);
+        const prefix = uploadedCount > 0 ? uploadedCount + " file(s) uploaded; error on next file: " : "";
+        showPanelMessage("galleryUploadMessage", prefix + (error.message || "Upload failed."), "error");
+        if (uploadedCount > 0) {
+            loadDashboardGallery();
+        loadAdminSlides();
+        loadAdminContacts();
+        }
+    } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = "Upload to Gallery";
+    }
+}
+
+function setupDashboardGallery(role) {
+    dashboardGalleryRole = role;
+    const form = document.getElementById("galleryUploadForm");
+    const fileInput = document.getElementById("galleryFileInput");
+    const filterEvent = document.getElementById("dashboardGalleryFilterEvent");
+    const typeTabs = document.querySelectorAll(".filter-tab[data-gallery-type]");
+
+    if (fileInput) {
+        fileInput.addEventListener("change", function () {
+            renderGalleryUploadPreviews(fileInput.files);
+        });
+    }
+    if (form) {
+        form.addEventListener("submit", handleGalleryUploadSubmit);
+    }
+    if (filterEvent) {
+        filterEvent.addEventListener("change", renderDashboardGallery);
+    }
+    typeTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            typeTabs.forEach(function (t) {
+                t.classList.remove("active");
+            });
+            tab.classList.add("active");
+            selectedDashboardGalleryType = tab.dataset.galleryType || "all";
+            renderDashboardGallery();
+        });
+    });
+}
+
+// Admin Homepage 3-Slide Slideshow Manager
+function revokeSlidePreviewUrl(slotNumber) {
+    if (slidePreviewObjectUrls[slotNumber]) {
+        URL.revokeObjectURL(slidePreviewObjectUrls[slotNumber]);
+        delete slidePreviewObjectUrls[slotNumber];
+    }
+}
+
+function setSlidePreviewContent(previewEl, imageUrl, fallbackText, altText) {
+    previewEl.innerHTML = "";
+    if (imageUrl) {
+        const img = document.createElement("img");
+        img.src = imageUrl;
+        img.alt = altText || "Slideshow preview";
+        previewEl.appendChild(img);
+    } else {
+        previewEl.textContent = fallbackText;
+    }
+}
+
+function renderAdminSlideCard(slide) {
+    const slot = slide.slotNumber;
+    const card = document.createElement("article");
+    card.className = "slide-admin-card";
+
+    const header = document.createElement("div");
+    header.className = "slide-admin-card-header";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Slide " + slot;
+
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "status-badge " + (slide.hasCustomImage ? "badge-approved" : "badge-info");
+    statusBadge.textContent = slide.hasCustomImage ? "Custom Image" : "Default";
+
+    header.appendChild(heading);
+    header.appendChild(statusBadge);
+
+    const previewBox = document.createElement("div");
+    previewBox.className = "slide-admin-preview";
+    setSlidePreviewContent(
+        previewBox,
+        slide.hasCustomImage ? slide.imageUrl : null,
+        "Default Banner (Slide " + slot + ")",
+        "Slide " + slot
+    );
+
+    const form = document.createElement("form");
+    form.className = "auth-form";
+
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "form-group";
+    const titleLabel = document.createElement("label");
+    titleLabel.htmlFor = "slideTitle_" + slot;
+    titleLabel.textContent = "Headline";
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.id = "slideTitle_" + slot;
+    titleInput.maxLength = 150;
+    titleInput.value = slide.title || "";
+    titleGroup.appendChild(titleLabel);
+    titleGroup.appendChild(titleInput);
+
+    const subGroup = document.createElement("div");
+    subGroup.className = "form-group";
+    const subLabel = document.createElement("label");
+    subLabel.htmlFor = "slideSubtitle_" + slot;
+    subLabel.textContent = "Subtitle";
+    const subInput = document.createElement("textarea");
+    subInput.id = "slideSubtitle_" + slot;
+    subInput.rows = 2;
+    subInput.maxLength = 400;
+    subInput.value = slide.subtitle || "";
+    subGroup.appendChild(subLabel);
+    subGroup.appendChild(subInput);
+
+    const fileGroup = document.createElement("div");
+    fileGroup.className = "form-group";
+    const fileLabel = document.createElement("label");
+    fileLabel.htmlFor = "slideFile_" + slot;
+    fileLabel.textContent = "Slide Image (JPG, PNG, GIF, WEBP)";
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.id = "slideFile_" + slot;
+    fileInput.accept = "image/jpeg,image/png,image/gif,image/webp";
+    fileGroup.appendChild(fileLabel);
+    fileGroup.appendChild(fileInput);
+
+    fileInput.addEventListener("change", function () {
+        revokeSlidePreviewUrl(slot);
+        const chosen = fileInput.files && fileInput.files[0];
+        if (chosen) {
+            const objUrl = URL.createObjectURL(chosen);
+            slidePreviewObjectUrls[slot] = objUrl;
+            setSlidePreviewContent(previewBox, objUrl, "", "Selected image for Slide " + slot);
+        } else {
+            setSlidePreviewContent(
+                previewBox,
+                slide.hasCustomImage ? slide.imageUrl : null,
+                "Default Banner (Slide " + slot + ")",
+                "Slide " + slot
+            );
+        }
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "action-group";
+
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "submit";
+    saveBtn.className = "btn btn-primary btn-sm";
+    saveBtn.textContent = "Save Slide " + slot;
+    actions.appendChild(saveBtn);
+
+    if (slide.hasCustomImage) {
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn btn-secondary btn-sm";
+        resetBtn.textContent = "Reset Default";
+        resetBtn.addEventListener("click", async function () {
+            if (!window.confirm("Reset Slide " + slot + " back to its default banner?")) {
+                return;
+            }
+            hidePanelMessage("adminSlidesMessage");
+            resetBtn.disabled = true;
+            try {
+                const res = await fetch("/api/slides/" + encodeURIComponent(slot), { method: "DELETE" });
+                const data = await res.json().catch(function () { return {}; });
+                if (!res.ok) {
+                    showPanelMessage("adminSlidesMessage", data.message || "Unable to reset slide.", "error");
+                    resetBtn.disabled = false;
+                    return;
+                }
+                revokeSlidePreviewUrl(slot);
+                showPanelMessage("adminSlidesMessage", "Slide " + slot + " reset to default.", "success");
+                loadAdminSlides();
+            } catch (err) {
+                showPanelMessage("adminSlidesMessage", "Unable to reset slide right now.", "error");
+                resetBtn.disabled = false;
+            }
+        });
+        actions.appendChild(resetBtn);
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        hidePanelMessage("adminSlidesMessage");
+
+        const file = fileInput.files && fileInput.files[0];
+        if (file && file.size > 50 * 1024 * 1024) {
+            showPanelMessage("adminSlidesMessage", "Slide " + slot + " image exceeds the 50 MB size limit.", "error");
+            return;
+        }
+
+        const formData = new FormData();
+        if (file) {
+            formData.append("file", file);
+        }
+        formData.append("title", titleInput.value.trim());
+        formData.append("subtitle", subInput.value.trim());
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Saving...";
+        try {
+            const res = await fetch("/api/slides/" + encodeURIComponent(slot), {
+                method: "POST",
+                body: formData
+            });
+            const data = await res.json().catch(function () { return {}; });
+            if (!res.ok) {
+                showPanelMessage("adminSlidesMessage", data.message || ("Unable to save Slide " + slot + "."), "error");
+                return;
+            }
+            revokeSlidePreviewUrl(slot);
+            showPanelMessage("adminSlidesMessage", "Slide " + slot + " updated on the homepage slideshow!", "success");
+            loadAdminSlides();
+        } catch (err) {
+            showPanelMessage("adminSlidesMessage", "Unable to update Slide " + slot + " right now.", "error");
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save Slide " + slot;
+        }
+    });
+
+    form.appendChild(titleGroup);
+    form.appendChild(subGroup);
+    form.appendChild(fileGroup);
+    form.appendChild(actions);
+
+    card.appendChild(header);
+    card.appendChild(previewBox);
+    card.appendChild(form);
+    return card;
+}
+
+async function loadAdminSlides() {
+    const grid = document.getElementById("adminSlidesGrid");
+    if (!grid) {
+        return;
+    }
+
+    try {
+        const res = await fetch("/api/slides");
+        if (!res.ok) {
+            throw new Error("Unable to load slideshow settings.");
+        }
+        const slides = await res.json();
+        Object.keys(slidePreviewObjectUrls).forEach(revokeSlidePreviewUrl);
+        grid.innerHTML = "";
+        slides.forEach(function (slide) {
+            grid.appendChild(renderAdminSlideCard(slide));
+        });
+    } catch (error) {
+        console.error("Load admin slides error:", error);
+        showStatusMessage(grid, "Unable to load slideshow slots right now.", true);
+    }
+}
+
+// Admin Contact Form Inquiries Management
+async function updateAdminContactStatus(contactId, nextStatus) {
+    hidePanelMessage("adminContactMessage");
+    try {
+        const res = await fetch("/api/contact/" + encodeURIComponent(contactId) + "/status", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: nextStatus })
+        });
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+            showPanelMessage("adminContactMessage", data.message || "Unable to update status.", "error");
+            return;
+        }
+        showPanelMessage("adminContactMessage", "Inquiry marked as " + nextStatus + ".", "success");
+        loadAdminContacts();
+    } catch (err) {
+        showPanelMessage("adminContactMessage", "Unable to update inquiry status right now.", "error");
+    }
+}
+
+async function deleteAdminContact(contactId) {
+    if (!window.confirm("Delete this contact inquiry?")) {
+        return;
+    }
+    hidePanelMessage("adminContactMessage");
+    try {
+        const res = await fetch("/api/contact/" + encodeURIComponent(contactId), { method: "DELETE" });
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok) {
+            showPanelMessage("adminContactMessage", data.message || "Unable to delete inquiry.", "error");
+            return;
+        }
+        showPanelMessage("adminContactMessage", "Contact inquiry deleted.", "success");
+        loadAdminContacts();
+    } catch (err) {
+        showPanelMessage("adminContactMessage", "Unable to delete inquiry right now.", "error");
+    }
+}
+
+async function loadAdminContacts() {
+    const tbody = document.getElementById("adminContactBody");
+    const badge = document.getElementById("adminContactBadge");
+    if (!tbody) {
+        return;
+    }
+
+    try {
+        const res = await fetch("/api/contact");
+        if (!res.ok) {
+            throw new Error("Unable to load contact inquiries.");
+        }
+        const items = await res.json();
+        const newCount = items.filter(function (c) {
+            return (c.status || "").toUpperCase() === "NEW";
+        }).length;
+        if (badge) {
+            badge.textContent = String(newCount);
+        }
+
+        tbody.innerHTML = "";
+        if (items.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 6;
+            cell.textContent = "No contact form messages yet.";
+            row.appendChild(cell);
+            tbody.appendChild(row);
+            return;
+        }
+
+        items.forEach(function (item) {
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.textContent = item.name || "-";
+
+            const emailCell = document.createElement("td");
+            const mailLink = document.createElement("a");
+            mailLink.className = "text-link";
+            mailLink.href = "mailto:" + (item.email || "");
+            mailLink.textContent = item.email || "-";
+            emailCell.appendChild(mailLink);
+
+            const contentCell = document.createElement("td");
+            const subj = document.createElement("strong");
+            subj.textContent = item.subject || "-";
+            const msg = document.createElement("p");
+            msg.className = "notif-subtitle";
+            msg.textContent = item.message || "";
+            contentCell.appendChild(subj);
+            contentCell.appendChild(msg);
+
+            const statusCell = document.createElement("td");
+            const statusText = (item.status || "NEW").toUpperCase();
+            const statusBadge = document.createElement("span");
+            statusBadge.className = "status-badge " + (statusText === "RESOLVED" ? "badge-approved" : "badge-pending");
+            statusBadge.textContent = statusText;
+            statusCell.appendChild(statusBadge);
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = formatEventDate(item.createdAt);
+
+            const actionsCell = document.createElement("td");
+            const actions = document.createElement("div");
+            actions.className = "action-group";
+
+            const nextState = statusText === "RESOLVED" ? "NEW" : "RESOLVED";
+            const toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = statusText === "RESOLVED" ? "btn btn-secondary btn-sm" : "btn btn-success btn-sm";
+            toggleBtn.textContent = statusText === "RESOLVED" ? "Reopen" : "Mark Resolved";
+            toggleBtn.addEventListener("click", function () {
+                updateAdminContactStatus(item.id, nextState);
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "btn btn-danger btn-sm";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", function () {
+                deleteAdminContact(item.id);
+            });
+
+            actions.appendChild(toggleBtn);
+            actions.appendChild(deleteBtn);
+            actionsCell.appendChild(actions);
+
+            row.appendChild(nameCell);
+            row.appendChild(emailCell);
+            row.appendChild(contentCell);
+            row.appendChild(statusCell);
+            row.appendChild(dateCell);
+            row.appendChild(actionsCell);
+            tbody.appendChild(row);
+        });
+    } catch (err) {
+        console.error("Load admin contacts error:", err);
+        tbody.innerHTML = "";
+    }
 }
 
 initDashboard();

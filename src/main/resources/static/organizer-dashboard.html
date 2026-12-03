@@ -27,6 +27,7 @@
             <ul class="nav-links" id="navLinks">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="events.html">Events</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
                 <li><a href="organizer-dashboard.html" class="active">Dashboard</a></li>
             </ul>
 
@@ -45,12 +46,15 @@
                     <p id="userEmailText">Checking your session...</p>
                     <p id="userProfileMeta" class="notif-subtitle"></p>
                 </div>
-                <a href="events.html" class="btn btn-secondary">View Public Events</a>
+                <div class="action-group">
+                    <a href="events.html" class="btn btn-secondary">View Public Events</a>
+                    <a href="gallery.html" class="btn btn-secondary">View Gallery</a>
+                </div>
             </div>
         </section>
 
         <section class="section container">
-            <div class="stats-grid">
+            <div class="stats-grid stats-grid-4">
                 <div class="stat-card">
                     <span class="stat-label">My Events</span>
                     <span class="stat-value" id="myEventsCount">-</span>
@@ -62,6 +66,10 @@
                 <div class="stat-card">
                     <span class="stat-label">Pending Approvals</span>
                     <span class="stat-value" id="pendingEventsCount">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Gallery Uploads</span>
+                    <span class="stat-value" id="myGalleryCount">-</span>
                 </div>
             </div>
 
@@ -216,6 +224,66 @@
                     </table>
                 </div>
             </div>
+
+            <!-- Club Event Gallery Upload & Management -->
+            <div class="dashboard-panel" id="dashboardGalleryPanel">
+                <div class="panel-header">
+                    <div class="notif-header-title">
+                        <h2>Club Event Gallery Upload <span class="badge-count" id="dashboardGalleryBadge">0</span></h2>
+                        <p class="notif-subtitle">Upload event photos and highlight videos (JPG, PNG, GIF, WEBP, MP4, WEBM, OGG, MOV up to 50 MB each).</p>
+                    </div>
+                    <a href="gallery.html" class="btn btn-secondary btn-sm">Open Public Gallery</a>
+                </div>
+
+                <div id="galleryUploadMessage" class="alert hidden" role="alert"></div>
+
+                <form id="galleryUploadForm" class="auth-form">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="galleryEventSelect">Select Club Event</label>
+                            <select id="galleryEventSelect" required>
+                                <option value="">Loading your events...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="galleryFileInput">Photos or Videos</label>
+                            <input type="file" id="galleryFileInput" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/ogg,video/quicktime" multiple required>
+                        </div>
+
+                        <div class="form-group form-grid-full">
+                            <label for="galleryCaptionInput">Caption (Optional)</label>
+                            <input type="text" id="galleryCaptionInput" maxlength="500" placeholder="e.g., Opening ceremony and student project showcase">
+                        </div>
+                    </div>
+
+                    <div id="galleryUploadPreview" class="gallery-upload-preview hidden"></div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="galleryUploadBtn">Upload to Gallery</button>
+                    </div>
+                </form>
+
+                <div class="gallery-section">
+                    <div class="gallery-section-header">
+                        <h2>My Uploaded Photos &amp; Videos</h2>
+                        <div class="action-group">
+                            <select id="dashboardGalleryFilterEvent" aria-label="Filter uploaded media by event">
+                                <option value="all">All My Events</option>
+                            </select>
+                            <div class="filter-tabs" role="group" aria-label="Filter uploaded media by type">
+                                <button type="button" class="filter-tab active" data-gallery-type="all">All</button>
+                                <button type="button" class="filter-tab" data-gallery-type="PHOTO">Photos</button>
+                                <button type="button" class="filter-tab" data-gallery-type="VIDEO">Videos</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dashboardGalleryActionMessage" class="alert hidden" role="alert"></div>
+                    <div class="gallery-grid" id="dashboardGalleryGrid">
+                        <p class="status-message">Loading your gallery uploads...</p>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
 
@@ -229,6 +297,7 @@
     </footer>
 
     <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/gallery-common.js"></script>
     <script src="/assets/js/dashboard.js"></script>
 </body>
 

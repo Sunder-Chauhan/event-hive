@@ -27,6 +27,7 @@
             <ul class="nav-links" id="navLinks">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="events.html">Events</a></li>
+                <li><a href="gallery.html">Gallery</a></li>
                 <li><a href="admin-dashboard.html" class="active">Dashboard</a></li>
             </ul>
 
@@ -44,7 +45,10 @@
                     <h1 id="welcomeHeading">Welcome</h1>
                     <p id="userEmailText">Checking your session...</p>
                 </div>
-                <a href="events.html" class="btn btn-secondary">View Public Events</a>
+                <div class="action-group">
+                    <a href="events.html" class="btn btn-secondary">View Public Events</a>
+                    <a href="gallery.html" class="btn btn-secondary">View Gallery</a>
+                </div>
             </div>
         </section>
 
@@ -188,6 +192,111 @@
                 </div>
             </div>
 
+            <!-- Homepage Hero Slideshow Manager (3 Slides) -->
+            <div class="dashboard-panel" id="adminSlidesPanel">
+                <div class="panel-header">
+                    <div class="notif-header-title">
+                        <h2>Homepage Slideshow Images (3 Slides)</h2>
+                        <p class="notif-subtitle">Upload custom banner photos and headlines for Slides 1, 2, and 3 on the Home page (JPG, PNG, GIF, WEBP up to 50 MB).</p>
+                    </div>
+                    <a href="index.html" class="btn btn-secondary btn-sm">Preview Home Slideshow</a>
+                </div>
+                <div id="adminSlidesMessage" class="alert hidden" role="alert"></div>
+                <div class="slides-admin-grid" id="adminSlidesGrid">
+                    <p class="status-message">Loading slideshow slots...</p>
+                </div>
+            </div>
+
+            <!-- Admin Event Gallery Upload & Moderation -->
+            <div class="dashboard-panel" id="dashboardGalleryPanel">
+                <div class="panel-header">
+                    <div class="notif-header-title">
+                        <h2>Event Gallery Upload &amp; Moderation <span class="badge-count" id="dashboardGalleryBadge">0</span></h2>
+                        <p class="notif-subtitle">Upload official campus photos/videos to any event (JPG, PNG, GIF, WEBP, MP4, WEBM, OGG, MOV up to 50 MB each) or moderate club uploads.</p>
+                    </div>
+                    <a href="gallery.html" class="btn btn-secondary btn-sm">Open Public Gallery</a>
+                </div>
+
+                <div id="galleryUploadMessage" class="alert hidden" role="alert"></div>
+
+                <form id="galleryUploadForm" class="auth-form">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="galleryEventSelect">Select Event</label>
+                            <select id="galleryEventSelect" required>
+                                <option value="">Loading events...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="galleryFileInput">Photos or Videos</label>
+                            <input type="file" id="galleryFileInput" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/ogg,video/quicktime" multiple required>
+                        </div>
+
+                        <div class="form-group form-grid-full">
+                            <label for="galleryCaptionInput">Caption (Optional)</label>
+                            <input type="text" id="galleryCaptionInput" maxlength="500" placeholder="e.g., Campus auditorium highlights">
+                        </div>
+                    </div>
+
+                    <div id="galleryUploadPreview" class="gallery-upload-preview hidden"></div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="galleryUploadBtn">Upload to Gallery</button>
+                    </div>
+                </form>
+
+                <div class="gallery-section">
+                    <div class="gallery-section-header">
+                        <h2>All Uploaded Campus Media</h2>
+                        <div class="action-group">
+                            <select id="dashboardGalleryFilterEvent" aria-label="Filter campus media by event">
+                                <option value="all">All Events</option>
+                            </select>
+                            <div class="filter-tabs" role="group" aria-label="Filter campus media by type">
+                                <button type="button" class="filter-tab active" data-gallery-type="all">All</button>
+                                <button type="button" class="filter-tab" data-gallery-type="PHOTO">Photos</button>
+                                <button type="button" class="filter-tab" data-gallery-type="VIDEO">Videos</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dashboardGalleryActionMessage" class="alert hidden" role="alert"></div>
+                    <div class="gallery-grid" id="dashboardGalleryGrid">
+                        <p class="status-message">Loading gallery media...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form Inquiries -->
+            <div class="dashboard-panel" id="adminContactPanel">
+                <div class="panel-header">
+                    <div class="notif-header-title">
+                        <h2>Contact Inquiries <span class="badge-count" id="adminContactBadge">0</span></h2>
+                        <p class="notif-subtitle">Messages submitted through the home page Contact Form (official address: eventhive@mycollege.ac.in).</p>
+                    </div>
+                </div>
+                <div id="adminContactMessage" class="alert hidden" role="alert"></div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>Email</th>
+                                <th>Subject &amp; Message</th>
+                                <th>Status</th>
+                                <th>Received</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminContactBody">
+                            <tr>
+                                <td colspan="6">Loading contact inquiries...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- Registered Users -->
             <div class="dashboard-panel">
                 <div class="panel-header">
@@ -228,6 +337,7 @@
     <script src="/assets/js/vendor/html5-qrcode.min.js"></script>
     <script src="/assets/js/vendor/chart.umd.min.js"></script>
     <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/gallery-common.js"></script>
     <script src="/assets/js/dashboard.js"></script>
 </body>
 

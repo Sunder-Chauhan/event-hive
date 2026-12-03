@@ -328,7 +328,129 @@ async function updateNavbarAuth() {
 
 loadFeaturedEvents();
 updateNavbarAuth();
+initHeroSlideshow();
+initContactForm();
 initFaqHelpWidget();
+
+// Initialize 3-slide homepage hero slideshow and load Admin-managed images/captions
+async function initHeroSlideshow() {
+    const slideshow = document.getElementById("heroSlideshow");
+    if (!slideshow) {
+        return;
+    }
+
+    const slideElements = Array.from(slideshow.querySelectorAll(".hero-slide"));
+    const dotElements = Array.from(slideshow.querySelectorAll(".hero-dot"));
+    const prevBtn = document.getElementById("heroSlidePrev");
+    const nextBtn = document.getElementById("heroSlideNext");
+    if (slideElements.length === 0) {
+        return;
+    }
+
+    let currentIndex = 0;
+    let autoPlayTimer = null;
+
+    function showSlide(nextIndex) {
+        currentIndex = (nextIndex + slideElements.length) % slideElements.length;
+        slideElements.forEach(function (slideEl, idx) {
+            const isActive = idx === currentIndex;
+            slideEl.classList.toggle("active", isActive);
+            slideEl.setAttribute("aria-hidden", String(!isActive));
+        });
+        dotElements.forEach(function (dotEl, idx) {
+            const isActive = idx === currentIndex;
+            dotEl.classList.toggle("active", isActive);
+            dotEl.setAttribute("aria-selected", String(isActive));
+        });
+    }
+
+    function stopAutoPlay() {
+        if (autoPlayTimer) {
+            clearInterval(autoPlayTimer);
+            autoPlayTimer = null;
+        }
+    }
+
+    function startAutoPlay() {
+        stopAutoPlay();
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+        autoPlayTimer = setInterval(function () {
+            showSlide(currentIndex + 1);
+        }, 5500);
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener("click", function () {
+            showSlide(currentIndex - 1);
+            startAutoPlay();
+        });
+    }
+    if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+            showSlide(currentIndex + 1);
+            startAutoPlay();
+        });
+    }
+    dotElements.forEach(function (dot) {
+        dot.addEventListener("click", function () {
+            const idx = Number(dot.dataset.slideIndex || 0);
+            showSlide(idx);
+            startAutoPlay();
+        });
+    });
+
+    slideshow.addEventListener("mouseenter", stopAutoPlay);
+    slideshow.addEventListener("mouseleave", startAutoPlay);
+    slideshow.addEventListener("focusin", stopAutoPlay);
+    slideshow.addEventListener("focusout", startAutoPlay);
+
+    showSlide(0);
+    startAutoPlay();
+
+    try {
+        const response = await fetch("/api/slides");
+        if (!response.ok) {
+            return;
+        }
+        const slides = await response.json();
+        if (!Array.isArray(slides)) {
+            return;
+        }
+
+        slides.forEach(function (slideData) {
+            const slotEl = slideshow.querySelector('.hero-slide[data-slide-slot="' + slideData.slotNumber + '"]');
+            if (!slotEl) {
+                return;
+            }
+            const titleEl = slotEl.querySelector(".hero-slide-title");
+            const subtitleEl = slotEl.querySelector(".hero-slide-subtitle");
+            const bgEl = slotEl.querySelector(".hero-slide-bg");
+
+            if (titleEl && slideData.title) {
+                titleEl.textContent = slideData.title;
+            }
+            if (subtitleEl && slideData.subtitle) {
+                subtitleEl.textContent = slideData.subtitle;
+            }
+            if (bgEl) {
+                bgEl.innerHTML = "";
+                if (slideData.hasCustomImage && slideData.imageUrl) {
+                    const img = document.createElement("img");
+                    img.src = slideData.imageUrl;
+                    img.alt = slideData.title || ("Campus Event Slide " + slideData.slotNumber);
+                    img.addEventListener("error", function () {
+                        bgEl.innerHTML = "";
+                    });
+                    bgEl.appendChild(img);
+                }
+            }
+        });
+    } catch (error) {
+        // Keep built-in default slides rendered if /api/slides fails
+    }
+}
 
 // Render the EventHive FAQ help drawer cleanly across pages
 function initFaqHelpWidget() {
@@ -538,5 +660,63 @@ function initFaqHelpWidget() {
         const text = input.value;
         input.value = "";
         askFaqQuestion(text);
+    });
+}
+
+// Handle public Contact Form submission on index.html
+function initContactForm() {
+    const form = document.getElementById("contactForm");
+    if (!form) {
+        return;
+    }
+
+    const statusBox = document.getElementById("contactFormStatus");
+    const submitBtn = document.getElementById("contactSubmitBtn");
+
+    function showContactStatus(message, isSuccess) {
+        if (!statusBox) {
+            return;
+        }
+        statusBox.textContent = message;
+        statusBox.className = isSuccess ? "alert alert-success" : "alert alert-error";
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (statusBox) {
+            statusBox.className = "alert hidden";
+        }
+
+        const payload = {
+            name: (document.getElementById("contactName")?.value || "").trim(),
+            email: (document.getElementById("contactEmail")?.value || "").trim(),
+            subject: (document.getElementById("contactSubject")?.value || "").trim(),
+            message: (document.getElementById("contactMessage")?.value || "").trim()
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+
+        try {
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json().catch(function () {
+                return {};
+            });
+            if (!response.ok) {
+                showContactStatus(data.message || "Unable to send your message.", false);
+                return;
+            }
+            showContactStatus(data.message || "Message sent successfully!", true);
+            form.reset();
+        } catch (error) {
+            showContactStatus("Unable to send message right now. Please email eventhive@mycollege.ac.in.", false);
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send Message";
+        }
     });
 }

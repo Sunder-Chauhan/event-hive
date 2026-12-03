@@ -1,0 +1,11 @@
+target/
+uploads/
+.git/
+.gitignore
+.vscode/
+.mvn/wrapper/maven-wrapper.jar
+application-local.properties
+*.local.properties
+.env
+.env.*
+*.md
