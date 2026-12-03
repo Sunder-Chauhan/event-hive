@@ -1,0 +1,12 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Local secrets and environment files
+application-local.properties
+.env
+.env.*
+!.env.example
+
+### VS Code ###
+.vscode/
